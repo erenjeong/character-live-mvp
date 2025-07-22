@@ -1,0 +1,23 @@
+{
+  "servers": {
+    "github": {
+      "command": "pnpm",
+      "args": ["dlx", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}"
+      }
+    },
+    "postgres": {
+      "command": "pnpm",
+      "args": ["dlx", "@modelcontextprotocol/server-postgres", "postgresql://localhost:5432/character_live_mvp"],
+      "env": {
+        "POSTGRES_USER": "${POSTGRES_USER}",
+        "POSTGRES_PASSWORD": "${POSTGRES_PASSWORD}"
+      }
+    },
+    "memory": {
+      "command": "pnpm",
+      "args": ["dlx", "@modelcontextprotocol/server-memory"]
+    }
+  }
+}
