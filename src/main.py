@@ -1,11 +1,13 @@
 from fastapi import FastAPI, HTTPException
 from contextlib import asynccontextmanager
+from typing import Optional
 import logging
 import structlog
 
 from src.core.config import settings
 from src.core.database import db
 from src.integrations.github_client import github_client
+from src.integrations.langchain_client import langchain_client
 
 # Configure structured logging
 structlog.configure(
@@ -110,6 +112,13 @@ async def health_check():
     # Check TaskmasterAI
     health_status["services"]["taskmasterai"] = "configured" if settings.taskmasterai_api_key else "not configured"
     
+    # Check Supabase
+    health_status["services"]["supabase"] = "configured" if settings.supabase_url and settings.supabase_key else "not configured"
+    
+    # Check LangChain/OpenAI
+    health_status["services"]["langchain"] = "configured" if settings.openai_api_key else "not configured"
+    health_status["services"]["langsmith"] = "configured" if settings.langchain_api_key and settings.langchain_tracing_v2 else "not configured"
+    
     if health_status["status"] == "unhealthy":
         raise HTTPException(status_code=503, detail=health_status)
     
@@ -140,6 +149,34 @@ async def list_github_issues(state: str = "open"):
         }
     except Exception as e:
         logger.error("Failed to list GitHub issues", error=str(e))
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# Example endpoint for LangChain
+@app.post("/chat")
+async def chat_endpoint(message: str, context: Optional[str] = None):
+    """Chat with AI using LangChain"""
+    if not settings.openai_api_key:
+        raise HTTPException(status_code=503, detail="OpenAI not configured")
+    
+    try:
+        response = await langchain_client.generate_response(message, context)
+        
+        # Log to LangSmith if configured
+        if langchain_client.langsmith_client:
+            await langchain_client.log_to_langsmith(
+                run_name="chat_endpoint",
+                inputs={"message": message, "context": context},
+                outputs={"response": response}
+            )
+        
+        return {
+            "message": message,
+            "response": response,
+            "context_used": bool(context)
+        }
+    except Exception as e:
+        logger.error("Failed to generate chat response", error=str(e))
         raise HTTPException(status_code=500, detail=str(e))
 
 

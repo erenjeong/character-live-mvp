@@ -30,6 +30,16 @@ dependencies = [
     # API Integrations
     "PyGithub>=2.1.1",
     
+    # Supabase
+    "supabase>=2.0.0",
+    
+    # LangChain ecosystem
+    "langchain>=0.1.0",
+    "langchain-community>=0.0.10",
+    "langchain-openai>=0.0.5",
+    "langgraph>=0.0.26",
+    "langsmith>=0.0.77",
+    
     # Monitoring and Logging
     "structlog>=24.1.0",
     "sentry-sdk>=1.40.0",

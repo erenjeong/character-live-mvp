@@ -62,6 +62,21 @@ class Settings(BaseSettings):
     log_level: str = Field(default="INFO", env="LOG_LEVEL")
     log_format: str = Field(default="json", env="LOG_FORMAT")
 
+    # Supabase
+    supabase_url: Optional[str] = Field(default=None, env="SUPABASE_URL")
+    supabase_key: Optional[str] = Field(default=None, env="SUPABASE_KEY")
+    supabase_service_key: Optional[str] = Field(default=None, env="SUPABASE_SERVICE_KEY")
+
+    # LangChain / OpenAI
+    openai_api_key: Optional[str] = Field(default=None, env="OPENAI_API_KEY")
+    langchain_tracing_v2: bool = Field(default=False, env="LANGCHAIN_TRACING_V2")
+    langchain_endpoint: str = Field(default="https://api.smith.langchain.com", env="LANGCHAIN_ENDPOINT")
+    langchain_api_key: Optional[str] = Field(default=None, env="LANGCHAIN_API_KEY")
+    langchain_project: str = Field(default="character-live-mvp", env="LANGCHAIN_PROJECT")
+
+    # Vercel
+    vercel_token: Optional[str] = Field(default=None, env="VERCEL_TOKEN")
+
     @validator("app_env")
     def validate_app_env(cls, v):
         allowed_envs = ["development", "staging", "production", "test"]

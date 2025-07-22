@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "src/main.py",
+      "use": "@vercel/python",
+      "config": {
+        "maxLambdaSize": "15mb",
+        "runtime": "python3.12"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "src/main.py"
+    }
+  ],
+  "env": {
+    "APP_NAME": "@character-live-mvp-app-name",
+    "APP_ENV": "production",
+    "DEBUG": "false"
+  },
+  "buildCommand": "pip install uv && uv sync --frozen",
+  "installCommand": "curl -LsSf https://astral.sh/uv/install.sh | sh",
+  "framework": null
+}
